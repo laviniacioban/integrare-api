@@ -3,20 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Geolocation IP API</title>
+    <title>Network Insights | Pro Dashboard + Map</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+     
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="container">
-        <h1>Unde te afli?</h1>
-        <button id="btnFetch">Află Detalii IP</button>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Network Insights & Map</h1>
+            <p>Monitorizare conexiune și localizare</p>
+        </header>
 
-        <div id="result">
-            <p><span class="data-label">IP:</span> <span id="ip-address"></span></p>
-            <p><span class="data-label">Oraș:</span> <span id="city-name"></span></p>
-        </div>
+        <main>
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-icon">🌐</div>
+                    <div class="card-content">
+                        <h3>Adresă IP</h3>
+                        <p id="ip-address">--.--.--.--</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📍</div>
+                    <div class="card-content">
+                        <h3>Locație Estimată</h3>
+                        <p id="city-name">Nespecificat</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="map-section" class="card map-card" style="display: none;">
+                <div id="map-container"></div>
+            </div>
+        </main>
+
+        <footer class="dashboard-actions">
+            <button id="btnFetch" class="btn-primary">
+                <span id="btnText">Scanare și Localizare</span>
+                <div id="loader" class="spinner" style="display: none;"></div>
+            </button>
+        </footer>
     </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
 
     <script src="script.js"></script>
 </body>
