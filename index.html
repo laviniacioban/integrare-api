@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Network Insights | Pro Dashboard + Map</title>
+    <title>Network Geolocation Dashboard</title>
     
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
@@ -13,40 +13,33 @@
 </head>
 <body>
 
-    <div class="dashboard-container">
-        <header class="dashboard-header">
-            <h1>Network Insights & Map</h1>
-            <p>Monitorizare conexiune și localizare</p>
+    <div class="app-container">
+        <header>
+            <h1>Monitorizare Conexiune</h1>
+            <p>Vizualizează detaliile IP și locația ta pe hartă</p>
         </header>
 
-        <main>
-            <div class="dashboard-grid">
-                <div class="card">
-                    <div class="card-icon">🌐</div>
-                    <div class="card-content">
-                        <h3>Adresă IP</h3>
-                        <p id="ip-address">--.--.--.--</p>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">📍</div>
-                    <div class="card-content">
-                        <h3>Locație Estimată</h3>
-                        <p id="city-name">Nespecificat</p>
-                    </div>
-                </div>
+        <section class="info-grid">
+            <div class="info-card" id="card-ip">
+                <span class="label">Adresă IP</span>
+                <div class="value" id="ip-display">--.--.--.--</div>
             </div>
 
-            <div id="map-section" class="card map-card" style="display: none;">
-                <div id="map-container"></div>
+            <div class="info-card" id="card-city">
+                <span class="label">Oraș</span>
+                <div class="value" id="city-display">Nespecificat</div>
             </div>
-        </main>
+        </section>
 
-        <footer class="dashboard-actions">
-            <button id="btnFetch" class="btn-primary">
-                <span id="btnText">Scanare și Localizare</span>
-                <div id="loader" class="spinner" style="display: none;"></div>
+        <section class="map-wrapper">
+            <div id="map-container">
+                <p class="map-placeholder">Harta se va încărca după scanare...</p>
+            </div>
+        </section>
+
+        <footer>
+            <button id="btnFetch" class="btn-main">
+                Verifică conexiunea
             </button>
         </footer>
     </div>

@@ -1,16 +1,20 @@
+/* Importăm un font modern */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
 :root {
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --bg-body: #f8fafc;
-    --bg-card: #ffffff;
-    --text-main: #1e293b;
-    --text-muted: #64748b;
-    --error: #ef4444;
+    --bg-color: #f4f7f6;        /* Fundal deschis la culoare */
+    --card-bg: #ffffff;         /* Fundalul containerului principal */
+    --accent-color: #3b82f6;    /* Albastru modern pentru buton și titlu */
+    --accent-hover: #2563eb;    /* Albastru mai închis pentru hover */
+    --text-main: #1e293b;       /* Text principal (aproape negru) */
+    --text-muted: #64748b;      /* Text secundar (gri) */
+    --border-color: #e2e8f0;    /* Margini discrete */
+    --radius: 12px;             /* Colțuri rotunjite standard */
 }
 
 body {
-    font-family: 'Inter', -apple-system, sans-serif;
-    background-color: var(--bg-body);
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
     color: var(--text-main);
     display: flex;
     justify-content: center;
@@ -18,121 +22,119 @@ body {
     min-height: 100vh;
     margin: 0;
     padding: 20px;
-    box-sizing: border-box;
 }
 
-.dashboard-container {
+/* Containerul principal al aplicației */
+.app-container {
+    background-color: var(--card-bg);
     width: 100%;
-    max-width: 850px;
-    background: var(--bg-card);
-    padding: 2.5rem;
+    max-width: 700px;
+    padding: 2rem;
     border-radius: 20px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05); /* Umbră discretă */
 }
 
-.dashboard-header {
+header {
     text-align: center;
     margin-bottom: 2rem;
 }
 
-.dashboard-header h1 {
+header h1 {
     margin: 0;
+    color: var(--accent-color);
     font-size: 1.8rem;
-    color: var(--primary);
 }
 
-.dashboard-header p {
+header p {
     color: var(--text-muted);
     margin-top: 0.5rem;
 }
 
-.dashboard-grid {
+/* Alinierea celor două chenare (IP și Oraș) */
+.info-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: 1fr 1fr; /* Două coloane egale */
     gap: 1.5rem;
     margin-bottom: 2rem;
 }
 
-.card {
-    background: #f1f5f9;
-    padding: 1.5rem;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    transition: transform 0.2s;
-}
-
-.map-card {
-    padding: 0; 
-    overflow: hidden; 
-    height: 350px; 
-    margin-bottom: 2rem;
-    border: 2px solid #f1f5f9;
-}
-
-#map-container {
-    width: 100%;
-    height: 100%;
-    z-index: 1; 
-}
-
-.card:hover {
-    transform: translateY(-5px);
-}
-
-.card-icon {
-    font-size: 2rem;
-}
-
-.card-content h3 {
-    margin: 0;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    letter-spacing: 0.05em;
-}
-
-.card-content p {
-    margin: 0.3rem 0 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-}
-
-.dashboard-actions {
+.info-card {
+    background-color: #f8fafc;
+    padding: 1.2rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color); /* Margini discrete */
     text-align: center;
 }
 
-.btn-primary {
-    background-color: var(--primary);
+.info-card .label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+
+.info-card .value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+/* Stiluri pentru Hartă */
+.map-wrapper {
+    margin-bottom: 2rem;
+    border-radius: var(--radius);
+    overflow: hidden; /* Asigură că harta respectă colțurile rotunjite */
+    border: 1px solid var(--border-color);
+}
+
+#map-container {
+    height: 350px; /* Înălțime fixă obligatorie pentru Leaflet */
+    width: 100%;
+    background-color: #edf2f7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.map-placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* Butonul principal */
+footer {
+    text-align: center;
+}
+
+.btn-main {
+    background-color: var(--accent-color);
     color: white;
     border: none;
-    padding: 12px 30px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
+    padding: 14px 28px;
     font-size: 1rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    transition: all 0.3s;
+    font-weight: 600;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.3s ease; /* Tranziție lină pentru efecte */
+    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
 }
 
-.btn-primary:hover {
-    background-color: var(--primary-hover);
+/* Efect vizual la trecerea mouse-ului */
+.btn-main:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-2px); /* Efect de ridicare */
+    box-shadow: 0 6px 12px rgba(59, 130, 246, 0.3);
 }
 
-/* Spinner pentru încărcare */
-.spinner {
-    width: 18px;
-    height: 18px;
-    border: 2px solid #ffffff;
-    border-bottom-color: transparent;
-    border-radius: 50%;
-    animation: rotation 1s linear infinite;
+.btn-main:active {
+    transform: translateY(0);
 }
 
-@keyframes rotation {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+/* Responsivitate pentru ecrane mici (telefoane) */
+@media (max-width: 500px) {
+    .info-grid {
+        grid-template-columns: 1fr; /* Chenarele trec unul sub altul pe mobil */
+    }
 }

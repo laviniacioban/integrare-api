@@ -1,113 +1,88 @@
-/**
- * Aplicație Dashboard IP Geolocation + Leaflet Map
- */
-
+// Selectăm elementele din DOM bazat pe ID-urile din index.html
 const btnFetch = document.getElementById('btnFetch');
-const btnText = document.getElementById('btnText');
-const loader = document.getElementById('loader');
-const ipDisplay = document.getElementById('ip-address');
-const cityDisplay = document.getElementById('city-name');
-const mapSection = document.getElementById('map-section'); // Containerul cardului hărții
+const ipDisplay = document.getElementById('ip-display');
+const cityDisplay = document.getElementById('city-display');
 
-// --- Variabile globale pentru Hartă (pentru a păstra starea) ---
-let myMap = null;
-let myMarker = null;
-// -----------------------------------------------------------
+// Variabile pentru a gestiona instanța hărții (pentru a evita duplicarea)
+let map = null;
+let marker = null;
 
-
-async function fetchIPDetails() {
-    console.log("--- Începere proces de preluare date și localizare ---");
-    toggleLoading(true);
+/**
+ * Funcție asincronă pentru a prelua datele de geolocație
+ */
+async function checkConnection() {
+    console.log("Se inițiază scanarea conexiunii...");
+    
+    // Schimbăm starea butonului în timpul încărcării
+    btnFetch.disabled = true;
+    btnFetch.textContent = "Se încarcă...";
 
     try {
-        // Etapa 1 & 2: Cerere HTTP
-        console.log("Etapa 1: Request către API...");
+        // 1. Apelăm API-ul (http://ip-api.com/json/)
         const response = await fetch('http://ip-api.com/json/');
 
-        if (!response.ok) throw new Error(`Eroare HTTP: ${response.status}`);
+        // Verificăm dacă răspunsul HTTP este OK (status 200-299)
+        if (!response.ok) {
+            throw new Error(`Eroare HTTP! Status: ${response.status}`);
+        }
 
-        // Etapa 3: Parsare JSON
         const data = await response.json();
-        console.log("Etapa 2: Date primite:", data);
+        console.log("Date primite cu succes:", data);
 
-        if (data.status === "fail") throw new Error(`API Error: ${data.message}`);
+        // 2. Verificăm dacă API-ul a returnat o eroare internă
+        if (data.status === "fail") {
+            throw new Error(`API Error: ${data.message}`);
+        }
 
-        // Etapa 4: Actualizare Text UI
-        console.log("Etapa 3: Actualizare text interfață...");
+        // 3. Actualizăm elementele text din pagină
+        // "query" conține IP-ul, iar "city" orașul conform documentației ip-api
         ipDisplay.textContent = data.query;
-        cityDisplay.textContent = `${data.city}, ${data.country}`; // Afișăm oraș și țară
+        cityDisplay.textContent = data.city;
 
-        // --- Etapa 5: Integrare HARTA ---
-        const lat = data.lat;
-        const lon = data.lon;
-        console.log(`Etapa 4: Inițializare hartă la coordonatele: Lat ${lat}, Lon ${lon}`);
-        
-        // Facem vizibil containerul hărții
-        mapSection.style.display = "block";
-
-        updateMap(lat, lon, data.city, data.isp);
-        
-        console.log("--- Proces finalizat cu succes! ---");
+        // 4. Actualizăm harta interactivă
+        updateMap(data.lat, data.lon, data.city);
 
     } catch (error) {
-        console.error("CRITICAL ERROR:", error.message);
-        alert(`⚠️ Eroare: ${error.message}\nVerifică consola pentru detalii.`);
+        // Gestionarea erorilor (afisare în consolă și alertă utilizator)
+        console.error("A apărut o problemă la preluarea datelor:", error);
+        alert("Nu s-au putut obține datele. Motive posibile:\n- Lipsă conexiune internet\n- Browserul blochează cererile HTTP pe site-uri HTTPS (Mixed Content)\n- API-ul este momentan indisponibil.");
+        
         ipDisplay.textContent = "Eroare";
         cityDisplay.textContent = "Eroare";
     } finally {
-        toggleLoading(false);
+        // Resetăm butonul indiferent dacă cererea a reușit sau a eșuat
+        btnFetch.disabled = false;
+        btnFetch.textContent = "Verifică conexiunea";
     }
 }
 
-// --- Funcție dedicată pentru gestionarea hărții ---
-function updateMap(lat, lon, city, isp) {
-    // Verificăm dacă harta a fost deja creată
-    if (myMap === null) {
-        // A. Prima inițializare
-        console.log("-> Se creează instanța inițială a hărții Leaflet.");
-        
-        // 1. Creăm harta și setăm vederea inițială (zoom 13)
-        myMap = L.map('map-container').setView([lat, lon], 13);
+/**
+ * Funcție pentru inițializarea sau actualizarea hărții Leaflet
+ */
+function updateMap(lat, lon, city) {
+    // Dacă harta nu a fost încă creată, o inițializăm
+    if (map === null) {
+        // 'map-container' este ID-ul div-ului din HTML
+        map = L.map('map-container').setView([lat, lon], 13);
 
-        // 2. Adăugăm stratul de "tigle" (tiles) de la OpenStreetMap
+        // Adăugăm stratul de hărți de la OpenStreetMap
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
-            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(myMap);
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
 
-        // 3. Adăugăm markerul și un popup
-        myMarker = L.marker([lat, lon]).addTo(myMap);
-        myMarker.bindPopup(`<b>${city}</b><br>ISP: ${isp}`).openPopup();
-
+        // Adăugăm un marker pe poziția găsită
+        marker = L.marker([lat, lon]).addTo(map)
+            .bindPopup(`Locație estimată: ${city}`)
+            .openPopup();
     } else {
-        // B. Harta există deja, doar o actualizăm
-        console.log("-> Harta există. Se actualizează poziția (animat).");
-        
-        // Folosim flyTo pentru o animație plăcută către noua locație
-        myMap.flyTo([lat, lon], 13);
-        
-        // Mutăm markerul la noile coordonate și actualizăm textul popup-ului
-        myMarker.setLatLng([lat, lon])
-                .setPopupContent(`<b>${city}</b><br>ISP: ${isp}`)
-                .openPopup();
-    }
-
-    // FIX IMPORTANT: Uneori Leaflet nu randează corect dacă containerul era ascuns (display:none).
-    // Această comandă forțează recalcularea dimensiunilor după ce devine vizibil.
-    setTimeout(() => { myMap.invalidateSize(); }, 200);
-}
-
-
-function toggleLoading(isLoading) {
-    if (isLoading) {
-        btnFetch.disabled = true;
-        btnText.textContent = "Se procesează...";
-        loader.style.display = "block";
-    } else {
-        btnFetch.disabled = false;
-        btnText.textContent = "Scanare și Localizare";
-        loader.style.display = "none";
+        // Dacă harta există deja (la a doua apăsare de buton), doar mutăm vederea
+        map.flyTo([lat, lon], 13);
+        marker.setLatLng([lat, lon])
+              .setPopupContent(`Locație estimată: ${city}`)
+              .openPopup();
     }
 }
 
-btnFetch.addEventListener('click', fetchIPDetails);
+// Adăugăm evenimentul de click pe buton
+btnFetch.addEventListener('click', checkConnection);
